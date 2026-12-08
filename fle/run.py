@@ -134,13 +134,14 @@ def fle_inspect_eval(args):
         _eval_set_path = str(_eval_integration_dir / "eval_set.py")
     _agent_task_path = str(_eval_integration_dir / "agent_task.py")
 
+    inspect_cli = [sys.executable, "-m", "inspect_ai"]
     view_process = None
 
     try:
         # Start inspect view first if requested (in background)
         if args.view:
             print(f"Starting Inspect view on port {args.view_port}...")
-            view_cmd = ["inspect", "view", "--port", str(args.view_port)]
+            view_cmd = [*inspect_cli, "view", "--port", str(args.view_port)]
             if args.log_dir:
                 view_cmd.extend(["--log-dir", args.log_dir])
             else:
@@ -180,18 +181,18 @@ def fle_inspect_eval(args):
             if len(task_names) == 1:
                 # Single task
                 cmd = [
-                    "inspect",
+                    *inspect_cli,
                     "eval",
                     f"{_eval_set_path}@{task_names[0]}",
                 ]
             else:
                 # Multiple tasks - pass each as a separate argument
                 task_specs = [f"{_eval_set_path}@{t}" for t in task_names]
-                cmd = ["inspect", "eval"] + task_specs
+                cmd = [*inspect_cli, "eval"] + task_specs
         elif args.eval_set_file:
             # Use custom eval-set file
             cmd = [
-                "inspect",
+                *inspect_cli,
                 "eval-set",
                 args.eval_set_file,
             ]
@@ -199,7 +200,7 @@ def fle_inspect_eval(args):
         elif args.eval_set:
             # Use eval-set for multiple tasks
             cmd = [
-                "inspect",
+                *inspect_cli,
                 "eval-set",
                 _eval_set_path,
             ]
@@ -207,7 +208,7 @@ def fle_inspect_eval(args):
             # Use unbounded production task
             task_name = args.env_id if args.env_id else "open_play_production"
             cmd = [
-                "inspect",
+                *inspect_cli,
                 "eval",
                 f"{_eval_set_path}@{task_name}",
             ]
@@ -215,14 +216,14 @@ def fle_inspect_eval(args):
         elif args.env_id:
             # Use specific task from eval set
             cmd = [
-                "inspect",
+                *inspect_cli,
                 "eval",
                 f"{_eval_set_path}@{args.env_id}",
             ]
         else:
             # Use the working controlled solver via agent_task.py
             cmd = [
-                "inspect",
+                *inspect_cli,
                 "eval",
                 f"{_agent_task_path}@factorio_agent_evaluation",
             ]
